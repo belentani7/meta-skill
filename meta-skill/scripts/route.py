@@ -54,9 +54,9 @@ def _keyword_weights(tasks: list[dict[str, Any]]) -> dict[tuple[str, ...], float
 
 
 def _softmax(scores: list[float], temperature: float) -> list[float]:
-    scaled = [score / temperature for score in scores]
-    peak = max(scaled, default=0.0)
-    exps = [math.exp(value - peak) for value in scaled]
+    # Center before scaling to avoid inf - inf at tiny positive temperatures.
+    peak = max(scores, default=0.0)
+    exps = [math.exp((score - peak) / temperature) for score in scores]
     denominator = sum(exps)
     return [value / denominator for value in exps] if denominator else []
 
