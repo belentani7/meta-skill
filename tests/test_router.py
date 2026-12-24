@@ -14,7 +14,7 @@ INDEX = json.loads((ROOT / "meta-skill" / "index.json").read_text(encoding="utf-
 
 sys.path.insert(0, str(SCRIPTS))
 from estimate_savings import estimate_savings
-from route import route_prompt
+from route import _softmax, route_prompt
 
 
 def load_evaluator():
@@ -36,6 +36,16 @@ class TestRouting(unittest.TestCase):
         self.assertEqual(report["accuracy_including_abstentions"], 1.0)
         self.assertEqual(report["abstentions"], 3)
         self.assertIn("not a production", report["interpretation"])
+
+    def test_softmax_remains_finite_at_tiny_positive_temperature(self):
+        self.assertEqual(_softmax([0.0, 2.0, 1.0], 1e-320), [0.0, 1.0, 0.0])
+        self.assertEqual(_softmax([2.0, 2.0, 0.0], 1e-320), [0.5, 0.5, 0.0])
+        index = copy.deepcopy(INDEX)
+        index["settings"]["confidence_temperature"] = 1e-320
+        result = route_prompt("AUDITORÍA de SEGURIDAD: busca vulnerabilidades y XSS.", index)
+        json.dumps(result, allow_nan=False)
+        self.assertEqual(result["task_id"], "security_audit")
+        self.assertEqual(result["confidence"], 1.0)
 
     def test_spanish_accents_case_and_punctuation(self):
         result = route_prompt("AUDITORÍA de SEGURIDAD: busca vulnerabilidades y XSS.", INDEX)
