@@ -1,38 +1,41 @@
-# Security Policy
+# Security policy
 
-## Reporting a Vulnerability
+## Supported versions
 
-Email: [belentani7pedro@gmail.com](mailto:belentani7pedro@gmail.com)
+Only the code on the default branch of this repository receives security
+fixes. Historical commits, forks and copies hosted elsewhere are unsupported
+and unauthorised.
 
-Please include vulnerability details and reproduction steps.
+## Reporting a vulnerability
 
-## Best Practices
+Do not open a public issue. Use GitHub private vulnerability reporting:
 
-- Keep dependencies updated
-- Use environment variables for configuration
-- Report issues responsibly
-- Never commit secrets or credentials
+    Security -> Advisories -> Report a vulnerability
 
-<!-- repo-forge:security:inicio -->
-# Seguridad
+Include the affected file or endpoint, a reproduction, the impact you believe
+it has, and any proof of concept. Encrypt or redact real customer data.
 
-## Reportar una vulnerabilidad
+You can expect an acknowledgement within 72 hours and a remediation plan
+within 10 working days for confirmed issues.
 
-No abras un issue público. Usa el canal privado de GitHub Security del repositorio.
-Incluye: versión o commit, pasos para reproducir, impacto y, si puedes, una corrección.
+## Scope
 
-## Qué se considera vulnerabilidad
+In scope: authentication and authorisation flaws, injection, server-side
+request forgery, secrets exposure, broken access control, unsafe deserialisation,
+dependency vulnerabilities reachable from production code, and privacy defects
+that expose end-user data.
 
-- Ejecución de código o comandos no previstos.
-- Lectura o escritura de archivos fuera del alcance declarado.
-- Exposición de credenciales en logs, informes o manifiestos.
-- Dependencia con CVE conocido en una ruta ejecutable.
+Out of scope: automated scanner output without a working proof of concept,
+missing security headers on non-production deployments, social engineering, and
+denial of service through volumetric traffic.
 
-## Reglas del proyecto
+## Commitment
 
-- Ningún secreto se escribe en disco, en un log ni en un informe.
-- Toda operación de escritura requiere `--apply` explícito.
-- Las operaciones destructivas están bloqueadas por diseño.
+No legal action will be taken against researchers who act in good faith, stay
+within the scope above, avoid privacy violations and data destruction, and give
+reasonable time to fix the issue before any disclosure.
 
-<!-- repo-forge:security -->
-<!-- repo-forge:security:fin -->
+## Disclosure
+
+Confirmed vulnerabilities are documented in the repository advisory and, where
+relevant, in CHANGELOG.md. Credit is given unless anonymity is requested.
