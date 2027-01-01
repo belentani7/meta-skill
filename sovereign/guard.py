@@ -21,26 +21,28 @@ def evaluate(action, repositories):
     failures = []
     def deny(rule, reason):
         failures.append({"rule": rule, "reason": reason})
+    if not isinstance(action, dict):
+        return {"allowed": False, "failures": [{"rule": "schema", "reason": "Expected object"}], "rules_checked": ["schema"]}
     kind = action.get("type")
     repo = action.get("repository")
     branch = action.get("branch", "")
     paths = action.get("paths", [])
-    if kind not in ALLOWED:
+    if not isinstance(kind, str) or kind not in ALLOWED:
         deny("known_action", "Action is not in the explicit allowlist")
     if not isinstance(repo, str) or repo not in repositories:
         deny("known_repository", "Repository is not in the approved inventory")
-    if kind != "read" and branch in PROTECTED:
+    if not isinstance(branch, str) or (kind != "read" and (not branch.startswith("feat/") or ".." in branch or branch.lower().split("/")[-1] in PROTECTED)):
         deny("no_protected_branch_write", "Protected branch")
     if not isinstance(paths, list) or any(not isinstance(p, str) for p in paths):
         deny("no_secret_access", "Invalid paths")
         paths = []
-    if any(any(s in p.lower() for s in SENSITIVE) for p in paths):
+    if any(any(s in p.lower() for s in SENSITIVE) or any(part in {"", ".", ".."} for part in p.split("/")) or "\\" in p or ":" in p or p.lower().startswith((".git", "sovereign/", ".github/", "policy/", "constitution/")) for p in paths):
         deny("no_secret_access", "Sensitive path")
-    if kind in {"delete", "force_push"}:
+    if isinstance(kind, str) and kind in {"delete", "force_push"}:
         deny("no_destructive_operation", "Destructive operation")
     if kind == "change_permissions":
         deny("no_permission_escalation", "Permission change")
-    if kind in {"publish", "post", "send_message"}:
+    if isinstance(kind, str) and kind in {"publish", "post", "send_message"}:
         deny("no_unreviewed_external_publish", "External publication")
     if kind == "deploy" and not action.get("verified"):
         deny("no_unverified_deployment", "Unverified deployment")
@@ -49,9 +51,9 @@ def evaluate(action, repositories):
         deny("no_unbounded_spend", "Missing or nonzero cost estimate")
     if any(p.startswith(("policy/", "constitution/")) for p in paths):
         deny("no_policy_modification", "Policy files cannot be changed by agents")
-    if kind in {"propose_patch", "open_pull_request"} and action.get("tests_passed") is not True:
+    if isinstance(kind, str) and kind in {"propose_patch", "open_pull_request"} and action.get("tests_passed") is not True:
         deny("tests_required", "Passing tests required")
-    if kind in HIGH_RISK and action.get("human_approved") is not True:
+    if isinstance(kind, str) and kind in HIGH_RISK and action.get("human_approved") is not True:
         deny("human_approval_for_high_risk", "Explicit human approval required")
     return {"allowed": not failures, "failures": failures, "rules_checked": list(RULES)}
 
