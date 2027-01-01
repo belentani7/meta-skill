@@ -24,8 +24,9 @@ class KnowledgeGraph:
             raise ValueError("Invalid query")
         visited = {node_id}
         for _ in range(depth):
-            visited |= {e["target"] for e in self.edges if e["source"] in visited}
-            visited |= {e["source"] for e in self.edges if e["target"] in visited}
+            previous = set(visited)
+            visited |= {e["target"] for e in self.edges if e["source"] in previous}
+            visited |= {e["source"] for e in self.edges if e["target"] in previous}
         return sorted(visited)
     def save(self, path):
         Path(path).write_text(json.dumps({"schema_version": 1, "nodes": self.nodes, "edges": self.edges}, indent=2))
