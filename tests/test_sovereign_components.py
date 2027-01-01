@@ -37,5 +37,22 @@ class SovereignComponents(unittest.TestCase):
         mesh = load("mesh").FreeApiMesh([{"name": "unknown", "enabled": True, "capabilities": ["code"]}])
         self.assertIsNone(mesh.select("code"))
 
+    def test_graph_depth_exact(self):
+        graph = load("knowledge").KnowledgeGraph()
+        for name in ("a", "b", "c"):
+            graph.add_node(name, "file")
+        graph.link("a", "depends_on", "b")
+        graph.link("c", "depends_on", "b")
+        self.assertEqual(graph.neighborhood("a", 1), ["a", "b"])
+        self.assertEqual(graph.neighborhood("a", 2), ["a", "b", "c"])
+
+    def test_bad_quota_request(self):
+        mesh = load("mesh").FreeApiMesh([])
+        for value in (0, -1, True, 1.5):
+            with self.assertRaises(ValueError):
+                mesh.select("code", value)
+            with self.assertRaises(ValueError):
+                mesh.reserve("remote", value)
+
 if __name__ == "__main__":
     unittest.main()
