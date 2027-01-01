@@ -32,5 +32,22 @@ class ConstitutionalGuardTests(unittest.TestCase):
         self.action["type"] = "deploy"
         self.assertFalse(mod.evaluate(self.action, ["belentani7/meta-skill"])["allowed"])
 
+    def test_invalid_action_type(self):
+        for kind in ([], {}, 1, None):
+            with self.subTest(kind=kind):
+                self.action["type"] = kind
+                self.assertFalse(mod.evaluate(self.action, ["belentani7/meta-skill"])["allowed"])
+
+    def test_path_escape_and_policy(self):
+        for path in ("../src/example.py", "/etc/passwd", "src/../file", "C:\\file", ".git/config", "SOVEREIGN/guard.py", ".github/workflows/ci.yml"):
+            with self.subTest(path=path):
+                self.action["paths"] = [path]
+                self.assertFalse(mod.evaluate(self.action, ["belentani7/meta-skill"])["allowed"])
+
+    def test_case_insensitive_branch(self):
+        for branch in ("MAIN", "refs/heads/main", "", "feat/../main"):
+            self.action["branch"] = branch
+            self.assertFalse(mod.evaluate(self.action, ["belentani7/meta-skill"])["allowed"])
+
 if __name__ == "__main__":
     unittest.main()
