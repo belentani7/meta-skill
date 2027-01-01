@@ -9,6 +9,8 @@ class FreeApiMesh:
         self.clock = clock or time.time
         self.usage = {}
     def select(self, task, tokens=1):
+        if type(tokens) is not int or tokens <= 0:
+            raise ValueError("Invalid token request")
         now = self.clock()
         eligible = []
         for p in self.providers:
@@ -17,7 +19,7 @@ class FreeApiMesh:
             if p.get("enabled") is not True:
                 continue
             limit = p.get("daily_token_limit")
-            if not isinstance(limit, int) or limit < 0:
+            if type(limit) is not int or limit < 0:
                 continue
             name = p["name"]
             day = int(now // 86400)
@@ -27,7 +29,7 @@ class FreeApiMesh:
         eligible.sort(key=lambda p: (-p.get("priority", 0), p["name"]))
         return eligible[0]["name"] if eligible else None
     def reserve(self, name, tokens):
-        if not isinstance(tokens, int) or tokens <= 0:
+        if type(tokens) is not int or tokens <= 0:
             raise ValueError("Invalid token reservation")
         provider = next((p for p in self.providers if p["name"] == name), None)
         if provider is None or self.select_for_provider(provider, tokens) is False:
@@ -36,7 +38,7 @@ class FreeApiMesh:
         self.usage[key] = self.usage.get(key, 0) + tokens
         return True
     def select_for_provider(self, provider, tokens):
-        if provider.get("enabled") is not True or not isinstance(provider.get("daily_token_limit"), int):
+        if provider.get("enabled") is not True or type(provider.get("daily_token_limit")) is not int:
             return False
         key = (provider["name"], int(self.clock() // 86400))
         return self.usage.get(key, 0) + tokens <= provider["daily_token_limit"]
