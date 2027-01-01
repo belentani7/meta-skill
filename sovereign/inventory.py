@@ -1,6 +1,7 @@
 """Generate private, local inventory from GitHub CLI; never commit private metadata."""
 import argparse
 import json
+import os
 import subprocess
 from pathlib import Path
 
@@ -20,7 +21,9 @@ def main():
     if dest.is_relative_to(Path(__file__).resolve().parents[1]):
         raise SystemExit("Inventory must be outside repository working tree")
     dest.parent.mkdir(parents=True, exist_ok=True)
-    dest.write_text(json.dumps(collect(args.owner), indent=2))
-    dest.chmod(0o600)
+    payload = json.dumps(collect(args.owner), indent=2)
+    fd = os.open(dest, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+    with os.fdopen(fd, "w", encoding="utf-8") as handle:
+        handle.write(payload)
 if __name__ == "__main__":
     main()
